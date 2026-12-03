@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="onepage">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>experience · ved agwekar</title>
+  <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=4" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4" />
+  <meta name="description" content="what ved agwekar is working on." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" />
+  <link rel="stylesheet" href="/styles.css?v=105" />
+  <!-- vercel web analytics, the plain html version (this site has no build step for the npm package) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <main>
+    <a class="me" href="/">ved agwekar</a>
+    <h1>experience</h1>
+    <div id="work"></div>
+    <p class="links" id="links"></p>
+  </main>
+  <aside id="stage"><canvas id="obj" aria-hidden="true"></canvas><nav id="nav" aria-label="pages"><a href="/">home</a><a href="/experience" aria-current=page>experience</a><a href="/builds">builds</a><a href="/shelf">shelf</a></nav></aside>
+
+  <script type="module">
+    import { work, item } from "/js/content.js?v=105";
+    import { morph } from "/js/morph.js?v=105";
+    // ✏️ the entries live in js/work.js
+    document.getElementById("work").innerHTML = work.map(item).join("");
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    morph();
+  </script>
+</body>
+</html>
