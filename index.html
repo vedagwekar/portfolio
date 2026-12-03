@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" />
-  <link rel="stylesheet" href="/styles.css?v=124" />
+  <link rel="stylesheet" href="/styles.css?v=125" />
   <!-- vercel web analytics, the plain html version (this site has no build step for the npm package) -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -29,8 +29,8 @@
   </main>
   <aside id="stage"><canvas id="obj" role="img" aria-label="photos of ved, drawn in text"></canvas><nav id="nav" aria-label="pages"><a href="/" aria-current=page>home</a><a href="/experience">experience</a><a href="/builds">builds</a><a href="/shelf" data-shape="shelf" data-cap="the books i've read, and the notebook.">shelf</a></nav><div id="pics"></div><p id="cap" aria-live="polite"></p></aside>
   <script type="module">
-    import { work, built, notes, esc, slug } from "/js/content.js?v=124";
-    import { morph } from "/js/morph.js?v=124";
+    import { work, built, notes, esc, slug } from "/js/content.js?v=125";
+    import { morph } from "/js/morph.js?v=125";
     // the shelf and notebook used to live on this page; send old links to where they are now
     if (/^#(note\/|notebook|shelf-sec)/.test(location.hash)) location.replace("/shelf" + (location.hash === "#shelf-sec" ? "" : location.hash));
     const $ = (id) => document.getElementById(id);
