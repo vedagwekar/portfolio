@@ -1,34 +1,17 @@
-// The notebook list and the essay reader, used on the shelf page (/shelf).
+// The essay reader, used on the shelf page (/shelf).
 // Essays live in js/books.js + notes/<id>.md; a link to "#note/<id>" opens one.
 import { ENTRIES } from "./books.js?v=105";
-import { esc, dlg } from "./popup.js?v=105";
+import { esc, nice } from "./content.js?v=105";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // colours for the essay reader's opening cover
-const COVERS = ["#3c5a49", "#7d2f2b", "#2c3c58", "#bd9440", "#553a50", "#34625f"];
+const COVERS = ["#1d1533", "#241a3f", "#171226"];
 
-// ---------- notebook ----------
 const entries = ENTRIES.filter((e) => e.id && e.title && e.essay !== false);
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const nice = (d) => { if (!d) return ""; const [y, m] = d.split("-"); return `${MONTHS[+m - 1] || ""} ${y}`.trim(); };
 
 const typeOf = (e) => e.type || (e.kind === "book" ? "essay" : "braindump");
-function list() {
-  const TABS = [["essay", "mini essays", "no mini essays yet."], ["braindump", "braindumps", "nothing here yet."]];
-  let tab = entries.some((e) => typeOf(e) === "essay") ? "essay" : "braindump";
-  const chips = $("chips"), list = $("entries");
-  const draw = () => {
-    chips.innerHTML = TABS.map(([t, label]) => `<button type="button" aria-pressed="${t === tab}" data-t="${t}">${label}</button>`).join("");
-    const shown = entries.filter((e) => typeOf(e) === tab);
-    list.innerHTML = shown.length ? shown.map((e) => `<li><a href="#note/${e.id}">
-      <time>${nice(e.date)}</time><b>${esc(e.title)}</b><span>${esc(e.blurb)}</span></a></li>`).join("")
-      : `<li class="empty">${TABS.find(([t]) => t === tab)[2]}</li>`;
-  };
-  draw();
-  chips.addEventListener("click", (e) => { const c = e.target.closest("button"); if (c) { tab = c.dataset.t; draw(); } });
-}
 
 function md(src) {
   const inline = (t) => esc(t)
@@ -92,7 +75,6 @@ async function openNote(id) {
   const i = entries.findIndex((e) => e.id === id);
   if (i < 0) { closeNote(); return; }
   const e = entries[i];
-  if (dlg.open) dlg.close();
   if (reader.hidden) opener = document.activeElement;
   if (!cache.has(id)) {
     try {
@@ -180,6 +162,5 @@ addEventListener("hashchange", route);
 
 
 export function notebook() {
-  list();
   route();
 }
