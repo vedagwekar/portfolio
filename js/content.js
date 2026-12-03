@@ -28,12 +28,23 @@ if (tab && fine) {
   drop.addEventListener("keydown", (e) => { if (e.key === "Escape") document.activeElement.blur(); });
 }
 
-// one entry on the experience and builds pages
+// one entry on the experience page, and one row of the builds catalogue
 const host = (u) => (u.includes("github.com") ? "github" : new URL(u).hostname.replace(/^www\./, ""));
+const pts = (p) => `<ul class="points">${p.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+const out = (p) => `<p class="out">${p.stack ? `<span class="soft">${esc(p.stack)}</span>` : ""}${[{ label: host(p.url), url: p.url }, ...(p.links || [])].map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</p>`;
+const reel = (p) => `${p.video ? `<button class="reel" type="button" data-video="${p.video}" data-name="${esc(p.name)}" aria-label="play the ${esc(p.name)} video"><img src="https://i.ytimg.com/vi/${p.video}/maxresdefault.jpg" alt="" decoding="async" /><span class="preview" aria-hidden="true"></span><span class="play" aria-hidden="true">▶ watch</span></button>` : ""}`;
 export const item = (p) => `<article class="item" id="${slug(p.name)}" data-shape="${p.shape}">
   <h3><span>${esc(p.name)}</span><span class="r">${esc(p.when)}</span></h3>
   <p class="soft">${esc(p.side)}</p>
-  ${p.points ? `<ul class="points">${p.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p>${esc(p.more)}</p>`}
-  ${p.video ? `<button class="reel" type="button" data-video="${p.video}" data-name="${esc(p.name)}" aria-label="play the ${esc(p.name)} video"><img src="https://i.ytimg.com/vi/${p.video}/maxresdefault.jpg" alt="" decoding="async" /><span class="preview" aria-hidden="true"></span><span class="play" aria-hidden="true">▶ watch</span></button>` : ""}
-  <p class="out">${p.stack ? `<span class="soft">${esc(p.stack)}</span>` : ""}${[{ label: host(p.url), url: p.url }, ...(p.links || [])].map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</p>
+  ${pts(p)}
+  ${out(p)}
 </article>`;
+export const entry = (p, i) => `<details class="item" name="build" id="${slug(p.name)}" data-shape="${p.shape}"${i ? "" : " open"}>
+  <summary><span class="n">0${i + 1}</span><h3><span>${esc(p.name)}</span><span class="r">${esc(p.when)}</span></h3><p class="soft">${esc(p.side)}</p></summary>
+  <div class="in">
+    <p>${esc(p.more)}</p>
+    ${reel(p)}
+    ${pts(p)}
+    ${out(p)}
+  </div>
+</details>`;

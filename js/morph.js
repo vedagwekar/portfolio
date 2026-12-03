@@ -20,10 +20,10 @@ export async function morph({ isHome = false } = {}) {
   // the text is as big as the window's width allows. to fit the height the gaps close up first, and the text only shrinks after that
   function squeeze() {
     const m = document.querySelector("main"), st = document.documentElement.style, set = (f, k) => { st.setProperty("--f", f + "rem"); st.setProperty("--s", f); st.setProperty("--k", k); };
-    if (!(isHome || onepage) || phone()) return set(1, 1);
+    if (!(isHome || onepage) || built || phone()) return set(1, 1);
     const fits = () => m.getBoundingClientRect().height <= innerHeight + .5;
     const most = (lo, hi, put) => { put(hi); if (fits()) return hi; for (let i = 0; i < 6; i++) { const t = (lo + hi) / 2; put(t); fits() ? lo = t : hi = t; } return lo; };
-    const f = most(.55, 1, (t) => set(t, built ? .5 : .35)), k = most(.15, 1.3, (t) => set(f, t)); set(f, k);
+    const f = most(.55, 1, (t) => set(t, .35)), k = most(.15, 1.3, (t) => set(f, t)); set(f, k);
   }
   squeeze();
   // where the text is, so the photo can go quiet behind it
@@ -57,7 +57,7 @@ export async function morph({ isHome = false } = {}) {
   // on the home page with a cursor it rests on the photo. everywhere else it rests on whatever you have scrolled to
   const stops = isHome ? things.filter((a) => a.closest(".rows")) : things;
   function rest() {
-    if (built && (fine && !phone() || scrollY < 60)) return show(fine && now || stops[0]); // builds stays on the last one you pointed at
+    if (built) return show(stops.find((a) => a.open) || now || stops[0]); // builds shows whichever one is open
     if ((isHome || onepage) && (fine || scrollY < 60)) return show(null);
     if (!stops.length) return;
     // the shelf rests on the row of books, then on each note as it reaches the middle. the last one counts from the bottom of the page
@@ -77,6 +77,7 @@ export async function morph({ isHome = false } = {}) {
     const pick = () => { if (!ready || held) return; const on = fine && things.find((a) => a.matches(":hover")); on ? show(on) : rest(); };
     let stop = 0; addEventListener("scroll", () => { moved = performance.now(); clearTimeout(stop); stop = setTimeout(pick, 120); }, { passive: true });
   }
+  if (built) things.forEach((a) => a.addEventListener("toggle", () => { if (a.open && ready) { held = false; show(a); } }));
   let drag = null;
   cv.addEventListener("pointerdown", (e) => { drag = e.clientX; cv.setPointerCapture(e.pointerId); say({ drag: true }); });
   cv.addEventListener("pointermove", (e) => { if (drag === null) return; say({ by: e.clientX - drag }); drag = e.clientX; });

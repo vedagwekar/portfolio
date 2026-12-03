@@ -101,12 +101,22 @@ html.onepage .item h3 { font-size: 1.35em; font-weight: 600; } html.onepage .ite
 html.onepage .item h3 + p { margin-top: 0; color: #c3bdd8; }
 html.onepage .out { justify-content: space-between; } html.builds .out { justify-content: flex-start; }
 html.onepage #links { margin: calc(1rem * var(--k)) 0 1rem; }
-/* builds: the same, with each video beside its text */
-@media (min-width: 861px) {
-  .builds .item:has(.reel) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 1.75rem; }
-  .builds .item:has(.reel) > * { grid-column: 1; } .builds .item > h3:first-child { grid-column: 1 / -1; }
-  .builds .item > .reel { grid-column: 2; grid-row: 2 / 5; align-self: start; width: auto; margin-top: .3rem; }
-}
+/* builds: a catalogue. each row opens in place, one at a time */
+html.builds main { padding: 1.5rem 0 0; } html.builds main h1 { margin: 1.25rem 0 .25rem; } html.builds #links { margin: .9rem 0 .8rem; }
+html.builds .item { padding: 0; border-bottom: 1px solid var(--line); }
+.builds summary { position: relative; display: block; padding: .5rem 0 .55rem 2.75rem; cursor: pointer; list-style: none; }
+.builds summary::-webkit-details-marker { display: none; }
+.builds .n { position: absolute; left: 0; top: .85rem; font-size: .875rem; letter-spacing: .06em; color: var(--soft); transition: color .2s; }
+.builds .item h3 { transition: color .2s; } .builds summary:hover h3 span:first-child, .builds .now .n { color: var(--purple); }
+.builds .item h3 .r { margin-right: 1.75rem; }
+.builds summary::after { content: ""; position: absolute; right: .25rem; top: 1.15rem; width: .4rem; height: .4rem; border: solid #85858f; border-width: 0 1px 1px 0; rotate: 45deg; transition: rotate .25s, translate .25s; }
+.builds [open] > summary::after { rotate: 225deg; translate: 0 .2rem; }
+.builds .in { display: grid; gap: .6rem 1.75rem; padding: 0 0 1.1rem 2.75rem; animation: unfold .35s ease-out; }
+.builds .in .reel { margin: .2rem 0 0; align-self: start; }
+html.builds .out { margin: 0; justify-content: flex-start; } .builds .out .soft { order: 1; margin-left: auto; font-size: .94em; }
+@media (min-width: 861px) { .builds .in:has(.reel) { grid-template-columns: minmax(0, 1fr) 17rem; } .builds .out, .builds .points { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .builds .in { padding-left: 0; } .builds .out .soft { flex-basis: 100%; order: 0; } }
+@keyframes unfold { from { opacity: 0; translate: 0 -.375rem; } }
 .out { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; }
 .reel { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 0.875rem; border-radius: 6px; overflow: hidden; background: var(--page); }
 .reel img, .preview, .preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
