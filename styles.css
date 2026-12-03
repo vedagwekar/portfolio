@@ -27,7 +27,7 @@ main > * + * { margin-top: calc(0.75rem * var(--k)); }
 main h2 { margin-top: calc(1.25rem * var(--k)); }
 main h2 + ul { margin-top: calc(0.25rem * var(--k)); }
 .rows a { display: flex; flex: 1; justify-content: space-between; gap: 1.25rem; text-decoration: none; padding: calc(0.25rem * var(--k)) 0; border-bottom: 1px solid var(--line); }
-.rows .r { transition: color .2s; }
+.rows .r { transition: color .2s; white-space: nowrap; } .rows small { display: block; font-size: .86em; line-height: 1.25; color: #a3a3ae; }
 .rows .now, .rows a:hover, .rows a:hover .r, .rows .now .r { color: var(--purple); }
 /* home: the three lists sit close together, with room above and below them */
 @media (min-width: 861px) {
@@ -98,7 +98,7 @@ html.onepage main h1 { margin-top: calc(1.375rem * var(--k)); font-size: calc(2.
 html.onepage .item { padding: calc(0.875rem * var(--k)) 0 calc(1rem * var(--k)); }
 html.onepage .item > * + * { margin-top: calc(0.4375rem * var(--k)); }
 html.onepage .item h3 { font-size: 1.35em; font-weight: 600; } html.onepage .item h3 .r { font-size: max(.75em, 12px); }
-html.onepage .item h3 + p { margin-top: 0; }
+html.onepage .item h3 + p { margin-top: 0; color: #c3bdd8; }
 html.onepage .out { justify-content: space-between; } html.builds .out { justify-content: flex-start; }
 html.onepage #links { margin: calc(1rem * var(--k)) 0 1rem; }
 /* builds: the same, with each video beside its text */

@@ -3,14 +3,14 @@
 // PROJECTS is the list on builds.html, in the order shown.
 
 export const WORK = [
-  { name: "waterloo aerial robotics", what: "embedded flight software", when: "nov 2026 →", url: "https://www.uwarg.com", more: "writing sensor drivers in c/c++ for our drone autopilot.",
-    stack: "c/c++, stm32, uart and dma, spi, pwm, google test",
+  { name: "waterloo aerial robotics", what: "embedded flight software team member", when: "nov 2026 →", url: "https://www.uwarg.com", more: "writing sensor drivers in c/c++ for our drone autopilot.",
+    stack: "c/c++, stm32, spi, pwm, google test",
     points: [
-      "writing flight software for zeropilot, the autopilot the team builds in-house for its drones.",
-      "right now i'm on how it receives messages: a uart driver and its interrupt handlers. dma brings the bytes in, an interrupt hands each message off to be decoded, and line errors are cleared so it keeps listening.",
-      "pin setup from schematics, spi and pwm output, with unit tests and reviewed pull requests.",
+      "developing sensor drivers in c/c++ for zeropilot, the autopilot the team builds in-house for its drones.",
+      "writing embedded c on stm32 microcontrollers: pin setup from schematics, spi and pwm output.",
+      "shipping code through pull requests with peer review and google test unit tests.",
     ] },
-  { name: "sustainable physical ai society", what: "perception and vision", when: "sep 2026 →", url: "https://spais.win", more: "computer vision for sustainable agriculture: telling crops from weeds, and looking at thermal sensing to catch frost early.",
+  { name: "sustainable physical ai society", what: "perception & vision team member", when: "sep 2026 →", url: "https://spais.win", more: "computer vision for sustainable agriculture: telling crops from weeds, and looking at thermal sensing to catch frost early.",
     stack: "python, pytorch, opencv",
     points: [
       "vision for a farm robot that maps weeds and flags signs of crop disease.",

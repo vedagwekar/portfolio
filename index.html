@@ -34,8 +34,8 @@
     // the shelf and notebook used to live on this page; send old links to where they are now
     if (/^#(note\/|notebook|shelf-sec)/.test(location.hash)) location.replace("/shelf" + (location.hash === "#shelf-sec" ? "" : location.hash));
     const $ = (id) => document.getElementById(id);
-    const row = (w) => `<li><a href="${w.url}" data-shape="${w.shape}" data-cap="${esc(w.more)}"><span>${esc(w.name)}</span><span class="r">${esc(w.when)}</span></a></li>`;
-    $("work").innerHTML = work.map((w) => row({ ...w, url: `/experience#${slug(w.name)}` })).join("");
+    const row = (w) => `<li><a href="${w.url}" data-shape="${w.shape}" data-cap="${esc(w.more)}"><span>${esc(w.name)}${w.role ? `<small>${esc(w.role)}</small>` : ""}</span><span class="r">${esc(w.when)}</span></a></li>`;
+    $("work").innerHTML = work.map((w) => row({ ...w, role: w.what, url: `/experience#${slug(w.name)}` })).join("");
     $("built").innerHTML = built.map((p) => row({ ...p, url: `/builds#${slug(p.name)}` })).join("");
     $("notes").innerHTML = notes.map((e) => row({ name: e.title, when: e.when, url: `/shelf#note/${e.id}`, shape: e.shape, more: e.blurb })).join("");
     // the waterloo webring: the arrows go to other students' sites
