@@ -34,6 +34,6 @@ export const item = (p) => `<article class="item" id="${slug(p.name)}" data-shap
   <h3><span>${esc(p.name)}</span><span class="r">${esc(p.when)}</span></h3>
   <p class="soft">${esc(p.side)}</p>
   ${p.points ? `<ul class="points">${p.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p>${esc(p.more)}</p>`}
-  ${p.video ? `<button class="reel" type="button" data-video="${p.video}" data-name="${esc(p.name)}" aria-label="play the ${esc(p.name)} video"><img src="https://i.ytimg.com/vi/${p.video}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" /><span class="preview" aria-hidden="true"></span><span class="play" aria-hidden="true">▶ watch</span></button>` : ""}
+  ${p.video ? `<button class="reel" type="button" data-video="${p.video}" data-name="${esc(p.name)}" aria-label="play the ${esc(p.name)} video"><img src="https://i.ytimg.com/vi/${p.video}/maxresdefault.jpg" alt="" decoding="async" /><span class="preview" aria-hidden="true"></span><span class="play" aria-hidden="true">▶ watch</span></button>` : ""}
   <p class="out">${p.stack ? `<span class="soft">${esc(p.stack)}</span>` : ""}${[{ label: host(p.url), url: p.url }, ...(p.links || [])].map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</p>
 </article>`;

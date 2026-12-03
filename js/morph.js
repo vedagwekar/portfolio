@@ -5,6 +5,7 @@ import { books, still, fine } from "./content.js?v=114";
 export async function morph({ isHome = false } = {}) {
   const $ = (id) => document.getElementById(id), phone = () => innerWidth <= 860;
   const onepage = document.documentElement.classList.contains("onepage"); // everything fits the window, like home
+  const built = document.documentElement.classList.contains("builds");
   if (phone()) document.body.prepend($("stage"));
   const PHOTOS = 3, cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
   const onshelf = !!$("shelf"), base = onepage ? "island" : onshelf ? "shelf" : "photo"; // what it shows when you aren't on anything
@@ -22,7 +23,7 @@ export async function morph({ isHome = false } = {}) {
     if (!(isHome || onepage) || phone()) return set(1, 1);
     const fits = () => m.getBoundingClientRect().height <= innerHeight + .5;
     const most = (lo, hi, put) => { put(hi); if (fits()) return hi; for (let i = 0; i < 6; i++) { const t = (lo + hi) / 2; put(t); fits() ? lo = t : hi = t; } return lo; };
-    const f = most(.55, 1, (t) => set(t, .35)), k = most(.15, 1.3, (t) => set(f, t)); set(f, k);
+    const f = most(.55, 1, (t) => set(t, built ? .5 : .35)), k = most(.15, 1.3, (t) => set(f, t)); set(f, k);
   }
   squeeze();
   // where the text is, so the photo can go quiet behind it
@@ -49,13 +50,14 @@ export async function morph({ isHome = false } = {}) {
   let back = 0, intent = 0, moved = -1e4; // moved: when the page last scrolled. // sweeping over a list only starts a shape once you pause on a row
   // a short wait, so moving between rows goes shape to shape
   things.forEach((a) => {
-    const on = () => { clearTimeout(back); show(a); }, soon = () => { clearTimeout(back); clearTimeout(intent); intent = setTimeout(on, performance.now() - moved < 150 ? 200 : 55); }, off = () => { clearTimeout(back); clearTimeout(intent); back = setTimeout(() => { if (performance.now() - moved < 400 && !chapters) return; held = false; rest(); }, 260); };
+    const on = () => { clearTimeout(back); show(a); }, soon = () => { clearTimeout(back); clearTimeout(intent); intent = setTimeout(on, performance.now() - moved < 150 ? 200 : 55); }, off = () => { clearTimeout(back); clearTimeout(intent); back = setTimeout(() => { if (performance.now() - moved < 400) return; held = false; rest(); }, 260); };
     a.addEventListener("focus", () => { if (fine || a.matches(":focus-visible")) on(); }); a.addEventListener("blur", () => { if (fine) off(); });
     if (fine) { a.addEventListener("pointerenter", soon); a.addEventListener("pointerleave", off); }
   });
   // on the home page with a cursor it rests on the photo. everywhere else it rests on whatever you have scrolled to
-  const chapters = document.documentElement.classList.contains("chapters"), stops = isHome ? things.filter((a) => a.closest(".rows")) : things;
+  const stops = isHome ? things.filter((a) => a.closest(".rows")) : things;
   function rest() {
+    if (built && (fine && !phone() || scrollY < 60)) return show(fine && now || stops[0]); // builds stays on the last one you pointed at
     if ((isHome || onepage) && (fine || scrollY < 60)) return show(null);
     if (!stops.length) return;
     // the shelf rests on the row of books, then on each note as it reaches the middle. the last one counts from the bottom of the page
@@ -63,7 +65,6 @@ export async function morph({ isHome = false } = {}) {
       const all = stops.filter((a) => !a.closest("#shelf")), end = scrollY > 4 && scrollY + innerHeight > document.documentElement.scrollHeight - 4;
       return show(end ? all.at(-1) : all.filter((a) => a.getBoundingClientRect().top < innerHeight * .5).at(-1) || null);
     }
-    if (chapters) { const top = phone() ? $("stage").offsetHeight : 0, mid = (top + innerHeight) / 2, d = (x) => { const q = x.getBoundingClientRect(); return Math.max(q.top - mid, mid - q.bottom, 0); }; return show(stops.reduce((a, b) => d(b) < d(a) ? b : a)); }
     // the line that picks one moves down the screen as you scroll, so the last can reach it
     const far = Math.max(0, Math.min(1, (scrollY - 60) / Math.max(1, document.documentElement.scrollHeight - innerHeight - 60))), top = phone() ? $("stage").offsetHeight + 20 : innerHeight * .2;
     const at = top + far * Math.max(0, stops.at(-1).getBoundingClientRect().top - top), d = (x) => { const q = x.getBoundingClientRect(); return Math.abs((isHome || phone() ? q.top : Math.max(q.top, Math.min(q.bottom, at))) - at); };
@@ -72,9 +73,9 @@ export async function morph({ isHome = false } = {}) {
   let ready = isHome, held = false; // held: a link brought you to one, so it stays until you scroll yourself
   for (const e of ["wheel", "touchmove", "keydown"]) addEventListener(e, () => { held = false; }, { passive: true });
   if (!isHome || !fine) {
-    // builds changes as you scroll. the others wait until you stop, so passing a list doesn't run through every shape in it
-    const pick = () => { if (!ready || held) return; const on = fine && things.find((a) => a.matches(":hover")); if (!on) rest(); else if (!chapters) show(on); };
-    let stop = 0; addEventListener("scroll", () => { moved = performance.now(); if (chapters) return requestAnimationFrame(pick); clearTimeout(stop); stop = setTimeout(pick, 120); }, { passive: true });
+    // wait until you stop, so passing a list doesn't run through every shape in it
+    const pick = () => { if (!ready || held) return; const on = fine && things.find((a) => a.matches(":hover")); on ? show(on) : rest(); };
+    let stop = 0; addEventListener("scroll", () => { moved = performance.now(); clearTimeout(stop); stop = setTimeout(pick, 120); }, { passive: true });
   }
   let drag = null;
   cv.addEventListener("pointerdown", (e) => { drag = e.clientX; cv.setPointerCapture(e.pointerId); say({ drag: true }); });

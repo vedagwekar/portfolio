@@ -99,18 +99,14 @@ html.onepage .item { padding: calc(0.875rem * var(--k)) 0 calc(1rem * var(--k));
 html.onepage .item > * + * { margin-top: calc(0.4375rem * var(--k)); }
 html.onepage .item h3 { font-size: 1.35em; font-weight: 600; } html.onepage .item h3 .r { font-size: max(.75em, 12px); }
 html.onepage .item h3 + p { margin-top: 0; }
-html.onepage .out { justify-content: space-between; }
+html.onepage .out { justify-content: space-between; } html.builds .out { justify-content: flex-start; }
 html.onepage #links { margin: calc(1rem * var(--k)) 0 1rem; }
-/* builds: one to a screen, so each gets its own picture */
-.chapters .item { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; padding: 2.5rem 0; border: 0; scroll-margin: 0; }
-.chapters .item:first-child { min-height: calc(100svh - 7.5rem); padding-top: 0; }
-.chapters .item:last-child { min-height: calc(100svh - 6.875rem); }
-.chapters .item h3 { font-size: 2.35rem; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
-.chapters .item h3 { flex-wrap: wrap; gap: 0.375rem 1.25rem; } .chapters .item h3 .r { flex-basis: 100%; }
-.chapters .item h3 + p { margin-top: 0.375rem; }
-.chapters .item .out { margin-top: 0.875rem; }
-html.chapters main h1 { margin-top: 0.875rem; font-size: 1rem; font-weight: 400; letter-spacing: 0; line-height: 1.5; color: #c4c4cc; }
-html.chapters #links { margin-top: 0; }
+/* builds: the same, with each video beside its text */
+@media (min-width: 861px) {
+  .builds .item:has(.reel) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 1.75rem; }
+  .builds .item:has(.reel) > * { grid-column: 1; } .builds .item > h3:first-child { grid-column: 1 / -1; }
+  .builds .item > .reel { grid-column: 2; grid-row: 2 / 5; align-self: start; width: auto; margin-top: .3rem; }
+}
 .out { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; }
 .reel { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 0.875rem; border-radius: 6px; overflow: hidden; background: var(--page); }
 .reel img, .preview, .preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
@@ -176,8 +172,7 @@ html:not(.home) #links { margin-top: 2.5rem; }
   html:not(.home) main h2, .item { scroll-margin-top: calc(34svh + 16px); } #shelf li { scroll-margin-top: calc(34svh + 40px); }
   #shelf li > * { flex-wrap: wrap; gap: 0 14px; } #shelf .r { flex-basis: 100%; margin: 0 0 0 34px; text-align: left; }
   html.onepage main { width: auto; padding: 22px 20px 60px; } html.onepage .item h3 { flex-wrap: wrap; gap: 0 20px; } .item { scroll-margin-top: calc(34svh + 16px); }
-  .chapters .item, .chapters .item:first-child, .chapters .item:last-child { min-height: 62svh; padding: 28px 0; scroll-margin-top: 34svh; }
-  .chapters .item h3, .flow h2 { font-size: 28px; }
+  .flow h2 { font-size: 28px; }
   .home #nav { isolation: isolate; } .home #nav::before { content: ""; position: absolute; z-index: -1; inset: -10px -20px -34px -100vw; background: linear-gradient(rgba(0, 0, 0, .82) 35%, transparent); pointer-events: none; }
   #nav { top: 10px; right: 20px; } #nav { gap: 18px; } .home main { padding-bottom: 40px; }
   .reader { padding: 0; }
