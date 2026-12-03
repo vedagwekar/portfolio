@@ -7,7 +7,7 @@ export async function morph({ isHome = false } = {}) {
   const onepage = document.documentElement.classList.contains("onepage"); // everything fits the window, like home
   const built = document.documentElement.classList.contains("builds");
   if (phone()) document.body.prepend($("stage"));
-  const PHOTOS = ["senior sunset", "paul's tomb, kelowna trip '26", "downtown, kelowna trip '26", "victoria college, uoft", "grad photos, scotsman's hill", "crescent heights lookout point"], cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
+  const PHOTOS = ["glenmore reservoir, senior sunset", "paul's tomb, kelowna trip '26", "downtown, kelowna trip '26", "victoria college, uoft", "grad photos, scotsman's hill", "crescent heights lookout point"], cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
   const onshelf = !!$("shelf"), base = onepage ? "island" : onshelf ? "shelf" : "photo"; // what it shows when you aren't on anything
   let name = "photo", shown = isHome;
   const hear = (m) => { if (m.w) { cv.style.width = m.w + "px"; cv.style.height = m.h + "px"; } };
