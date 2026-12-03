@@ -1,0 +1,84 @@
+// The pages' side of the picture: it tells the engine (js/engine.js, in a worker) what to show.
+// Anything with data-shape="..." turns the picture into that shape when you point at it or scroll to it.
+import { books, still, fine } from "./content.js?v=105";
+
+export async function morph({ isHome = false } = {}) {
+  const $ = (id) => document.getElementById(id), phone = () => innerWidth <= 860;
+  const onepage = document.documentElement.classList.contains("onepage"); // everything fits the window, like home
+  if (phone()) document.body.prepend($("stage"));
+  const PHOTOS = 3, cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
+  const base = onepage ? "island" : "photo"; // what it shows when you aren't on anything
+  let name = "photo", shown = isHome;
+  const hear = (m) => { if (m.w) { cv.style.width = m.w + "px"; cv.style.height = m.h + "px"; } };
+  const opt = { isHome, onepage, still, bookIds: books.map((b) => b.id) };
+  let say;
+  if (cv.transferControlToOffscreen && self.OffscreenCanvas && "WebGL2RenderingContext" in self) {
+    const w = new Worker("/js/engine-worker.js?v=105", { type: "module" }), canvas = cv.transferControlToOffscreen();
+    w.onmessage = (e) => hear(e.data); w.postMessage({ canvas, opt }, [canvas]); say = (m) => w.postMessage(m);
+  } else { const { engine } = await import("./engine.js?v=105"); say = engine(cv, opt, hear); }
+  // the gaps close up, and the text gets a little smaller once they start to
+  function squeeze() {
+    const m = document.querySelector("main"), st = document.documentElement.style, set = (t) => { const k = Math.max(.15, 1 - t * .8), f = Math.max(11, 16 - Math.max(0, t - .2) * 4); st.setProperty("--k", k); st.setProperty("--f", f + "px"); st.setProperty("--s", f / 16); };
+    set(0); if (!(isHome || onepage) || phone()) return;
+    const over = () => m.getBoundingClientRect().height > innerHeight + .5;
+    if (over()) { let lo = 0, hi = 1.5; for (let i = 0; i < 6; i++) { const t = (lo + hi) / 2; set(t); over() ? lo = t : hi = t; } set(hi); }
+  }
+  squeeze();
+  // where the text is, so the photo can go quiet behind it
+  let W, H;
+  function view() {
+    squeeze(); W = $("stage").clientWidth; H = $("stage").clientHeight;
+    const text = [];
+    if (isHome && !phone()) {
+      const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT), range = document.createRange();
+      while (walk.nextNode()) { if (!walk.currentNode.data.trim()) continue; range.selectNodeContents(walk.currentNode); for (const c of range.getClientRects()) text.push([c.left - 44, c.top + scrollY - 16, c.width + 88, c.height + 32]); }
+      const l = $("links").getBoundingClientRect(); text.push([l.left - 20, l.top + scrollY - 10, 300, l.height + 20]);
+    }
+    say({ view: { W, H, dpr: devicePixelRatio || 1, phone: phone(), nav: $("nav").getBoundingClientRect().bottom, text }, shapes: [...new Set(things.map((a) => a.dataset.shape))] });
+  }
+  let now = null;
+  function show(el) {
+    const n = el?.dataset.shape || base; if (now === el && n === name) return;
+    now?.classList.remove("now"); now = el; el?.classList.add("now");
+    if (n !== name) { name = n; say({ aim: n, now: !shown }); shown = true; }
+    if (el?.dataset.cap) cap.textContent = el.dataset.cap;
+    cap.classList.toggle("on", !!el?.dataset.cap); pics.style.opacity = el ? 0 : 1; pics.style.pointerEvents = el ? "none" : "";
+  }
+  const things = [...document.querySelectorAll("[data-shape]")];
+  let back = 0, intent = 0; // sweeping over a list only starts a shape once you pause on a row
+  // a short wait, so moving between rows goes shape to shape
+  things.forEach((a) => {
+    const on = () => { clearTimeout(back); show(a); }, soon = () => { clearTimeout(back); clearTimeout(intent); intent = setTimeout(on, 55); }, off = () => { clearTimeout(back); clearTimeout(intent); back = setTimeout(() => { held = false; rest(); }, 260); };
+    a.addEventListener("focus", () => { if (fine || a.matches(":focus-visible")) on(); }); a.addEventListener("blur", () => { if (fine) off(); });
+    if (fine) { a.addEventListener("pointerenter", soon); a.addEventListener("pointerleave", off); }
+  });
+  // on the home page with a cursor it rests on the photo. everywhere else it rests on whatever you have scrolled to
+  const chapters = document.documentElement.classList.contains("chapters"), stops = isHome ? things.filter((a) => a.closest(".rows")) : things;
+  function rest() {
+    if ((isHome || onepage) && (fine || scrollY < 60)) return show(null);
+    if (!stops.length) return;
+    if (chapters) { const top = phone() ? $("stage").offsetHeight : 0, mid = (top + innerHeight) / 2, d = (x) => { const q = x.getBoundingClientRect(); return Math.max(q.top - mid, mid - q.bottom, 0); }; return show(stops.reduce((a, b) => d(b) < d(a) ? b : a)); }
+    // the line that picks one moves down the screen as you scroll, so the last can reach it
+    const far = Math.max(0, Math.min(1, (scrollY - 60) / Math.max(1, document.documentElement.scrollHeight - innerHeight - 60))), top = phone() ? $("stage").offsetHeight + 20 : innerHeight * .2;
+    const at = top + far * Math.max(0, stops.at(-1).getBoundingClientRect().top - top), d = (x) => { const q = x.getBoundingClientRect(); return Math.abs((isHome || phone() ? q.top : Math.max(q.top, Math.min(q.bottom, at))) - at); };
+    show(stops.reduce((a, b) => d(b) < d(a) ? b : a));
+  }
+  let ready = isHome, held = false; // held: a link brought you to one, so it stays until you scroll yourself
+  for (const e of ["wheel", "touchmove", "keydown"]) addEventListener(e, () => { held = false; }, { passive: true });
+  if (!isHome || !fine) addEventListener("scroll", () => requestAnimationFrame(() => { if (ready && !held && !(fine && things.some((a) => a.matches(":hover")))) rest(); }), { passive: true });
+  let drag = null;
+  cv.addEventListener("pointerdown", (e) => { drag = e.clientX; cv.setPointerCapture(e.pointerId); say({ drag: true }); });
+  cv.addEventListener("pointermove", (e) => { if (drag === null) return; say({ by: e.clientX - drag }); drag = e.clientX; });
+  for (const e of ["pointerup", "pointercancel"]) cv.addEventListener(e, () => { drag = null; say({ drag: false }); });
+  pics.innerHTML = Array.from({ length: PHOTOS }, (_, i) => `<button aria-label="photo ${i + 1}" aria-pressed="${!i}"></button>`).join("");
+  pics.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => { say({ photo: i }); pics.querySelectorAll("button").forEach((c) => c.setAttribute("aria-pressed", c === b)); }));
+  if (isHome) await Promise.race([document.fonts.ready, new Promise((f) => setTimeout(f, 800))]);
+  view();
+  document.fonts.ready.then(() => { if (!isHome) squeeze(); });
+  let rs = 0; new ResizeObserver(() => { clearTimeout(rs); rs = setTimeout(() => { if ($("stage").clientWidth !== W || $("stage").clientHeight !== H) view(); }, 120); }).observe($("stage"));
+  const q = location.hash.slice(1);
+  // /#drone opens on one shape
+  if (isHome) { const want = things.find((a) => a.dataset.shape === q); if (want) { shown = false; show(want); } }
+  // the other pages open on the shape of whatever you are reading
+  else { ready = true; const to = document.getElementById(decodeURIComponent(q)), el = to?.closest("[data-shape]") || to?.parentElement.querySelector(`#${CSS.escape(to.id)} ~ div [data-shape]`); held = !!el; el ? show(el) : rest(); }
+}
