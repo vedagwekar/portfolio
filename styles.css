@@ -29,6 +29,11 @@ main h2 + ul { margin-top: calc(0.25rem * var(--k)); }
 .rows a { display: flex; flex: 1; justify-content: space-between; gap: 1.25rem; text-decoration: none; padding: calc(0.25rem * var(--k)) 0; border-bottom: 1px solid var(--line); }
 .rows .r { transition: color .2s; }
 .rows .now, .rows a:hover, .rows a:hover .r, .rows .now .r { color: var(--purple); }
+/* home: the three lists sit close together, with room above and below them */
+@media (min-width: 861px) {
+  .home main { padding-bottom: 6vh; } .home main h2 { margin-top: calc(.75rem * var(--k)); line-height: 1.3; } .home #links + h2 { margin-top: calc(2.4rem * var(--k)); }
+  .home main h2 + ul { margin-top: 0; } .home .rows { line-height: 1.3; } .home .rows a { padding: calc(.17rem * var(--k)) 0; }
+}
 main h1 { font-size: calc(3rem * var(--s, 1)); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
 #school { font-size: calc(1.3rem * var(--s, 1)); margin-top: calc(0.5rem * var(--k)); letter-spacing: -.01em; }
 #links { align-items: center; gap: 0.25rem 1rem; }
