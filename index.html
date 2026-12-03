@@ -22,7 +22,7 @@
     <p id="school">math + cs, <img id="crest" src="/assets/uw-crest.png" alt="" width="54" height="62" /><a href="https://uwaterloo.ca/math/">university of waterloo</a></p>
     <p>hi, i&#39;m ved. i&#39;m from calgary. i like to make things and figure out how they work, and most importantly, the impact they have. outside of that i play basketball and guitar, watch anime, and read a lot of philosophy.</p>
     <p>looking for summer 2027 internships.</p>
-    <p class="links" id="links"></p>
+    <p class="links" id="links"><span id="ring"><button type="button" aria-label="previous site in the waterloo webring">←</button><a href="https://www.uwaterloo.network/?ref=ved-agwekar" aria-label="waterloo webring"><img src="/assets/uw-ring.svg" alt="" width="22" height="22" /></a><button type="button" aria-label="next site in the waterloo webring">→</button></span></p>
     <h2><a href="/experience">experience <span class="go" aria-hidden="true">→</span></a></h2><ul class="rows" id="work"></ul>
     <h2><a href="/builds">builds <span class="go" aria-hidden="true">→</span></a></h2><ul class="rows" id="built"></ul>
     <h2><a href="/shelf#notebook">notebook <span class="go" aria-hidden="true">→</span></a></h2><ul class="rows" id="notes"></ul>
@@ -38,6 +38,12 @@
     $("work").innerHTML = work.map((w) => row({ ...w, url: `/experience#${slug(w.name)}` })).join("");
     $("built").innerHTML = built.map((p) => row({ ...p, url: `/builds#${slug(p.name)}` })).join("");
     $("notes").innerHTML = notes.map((e) => row({ name: e.title, when: e.when, url: `/shelf#note/${e.id}`, shape: e.shape, more: e.blurb })).join("");
+    // the waterloo webring: the arrows go to other students' sites
+    const ring = $("ring"), [back, next] = ring.querySelectorAll("button"); let sites = null, at = 0;
+    const get = () => sites ||= fetch("https://www.uwaterloo.network/api/webring?user=ved-agwekar").then((r) => r.json()).then((d) => { at = Math.floor(Math.random() * d.members.length); return d.members; }).catch(() => []);
+    for (const e of ["pointerenter", "focusin"]) ring.addEventListener(e, get);
+    const go = async (by) => { const list = await get(); at = (at + by + list.length) % (list.length || 1); location.href = list[at]?.website || "https://www.uwaterloo.network/?ref=ved-agwekar"; };
+    back.onclick = () => go(-1); next.onclick = () => go(1);
     morph({ isHome: true });
   </script>
 </body>

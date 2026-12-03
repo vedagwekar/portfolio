@@ -32,6 +32,7 @@ main h1 { font-size: calc(clamp(34px, 3.4vw, 50px) * var(--s, 1)); font-weight: 
 #school { font-size: calc(clamp(18px, 1.5vw, 21px) * var(--s, 1)); margin-top: calc(8px * var(--k)); letter-spacing: -.01em; }
 #links { align-items: center; gap: 4px 16px; }
 #links svg { display: block; width: 18px; height: 18px; fill: currentColor; filter: drop-shadow(0 0 4px #000); }
+#ring { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; } #ring img { display: block; width: 22px; height: 22px; filter: drop-shadow(0 0 4px #000); } #ring button { border: 0; padding: 2px; background: none; color: #c4c4cc; font: inherit; line-height: 1; cursor: pointer; } #ring button:hover { color: var(--purple); }
 main h2 a { text-decoration: none; }
 #crest { height: 1.1em; width: auto; vertical-align: -.2em; margin-right: .35em; }
 #stage { position: fixed; inset: 0; overflow: hidden; }
