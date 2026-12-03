@@ -7,7 +7,7 @@ export async function morph({ isHome = false } = {}) {
   const onepage = document.documentElement.classList.contains("onepage"); // everything fits the window, like home
   const built = document.documentElement.classList.contains("builds");
   if (phone()) document.body.prepend($("stage"));
-  const PHOTOS = 3, cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
+  const PHOTOS = ["senior sunset", "kelowna trip '26", "kelowna trip '26"], cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
   const onshelf = !!$("shelf"), base = onepage ? "island" : onshelf ? "shelf" : "photo"; // what it shows when you aren't on anything
   let name = "photo", shown = isHome;
   const hear = (m) => { if (m.w) { cv.style.width = m.w + "px"; cv.style.height = m.h + "px"; } };
@@ -82,11 +82,15 @@ export async function morph({ isHome = false } = {}) {
   cv.addEventListener("pointerdown", (e) => { drag = e.clientX; cv.setPointerCapture(e.pointerId); say({ drag: true }); });
   cv.addEventListener("pointermove", (e) => { if (drag === null) return; say({ by: e.clientX - drag }); drag = e.clientX; });
   for (const e of ["pointerup", "pointercancel"]) cv.addEventListener(e, () => { drag = null; say({ drag: false }); });
-  pics.innerHTML = Array.from({ length: PHOTOS }, (_, i) => `<button aria-label="photo ${i + 1}" aria-pressed="${!i}"></button>`).join("");
-  const dots = [...pics.querySelectorAll("button")]; let at = 0, turn = 0;
-  const turnTo = (i) => { at = i; say({ photo: i }); dots.forEach((c, k) => c.setAttribute("aria-pressed", k === i)); };
+  pics.innerHTML = `<span>${PHOTOS[0]}</span>` + PHOTOS.map((t, i) => `<button aria-label="photo ${i + 1}, ${t}" aria-pressed="${!i}"></button>`).join("");
+  const dots = [...pics.querySelectorAll("button")], label = pics.querySelector("span"); let at = 0, turn = 0, word = 0;
+  const turnTo = (i) => {
+    at = i; say({ photo: i });
+    if (label.textContent !== PHOTOS[i] || word) { clearTimeout(word); label.style.opacity = 0; word = setTimeout(() => { word = 0; label.textContent = PHOTOS[i]; label.style.opacity = 1; }, 350); }
+    dots.forEach((c, k) => c.setAttribute("aria-pressed", k === i));
+  };
   // the photos change on their own every so often, until you pick one. they wait while a shape is showing
-  const later = () => { turn = setTimeout(() => { if (!now && !document.hidden) turnTo((at + 1) % PHOTOS); later(); }, 7000); };
+  const later = () => { turn = setTimeout(() => { if (!now && !document.hidden) turnTo((at + 1) % PHOTOS.length); later(); }, 7000); };
   dots.forEach((b, i) => b.addEventListener("click", () => { clearTimeout(turn); turnTo(i); }));
   if (isHome && !still) later();
   if (isHome) await Promise.race([document.fonts.ready, new Promise((f) => setTimeout(f, 800))]);
