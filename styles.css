@@ -1,7 +1,7 @@
 :root { --ink: #f2f2f4; --soft: #92929c; --line: #24242a; --purple: #a78bfa; --page: #111114; --oxblood: #b69cff; --main: "Schibsted Grotesk", system-ui, sans-serif; --sans: var(--main); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-/* one unit for the whole site, which grows with the window like the picture does: about 19px on a 1440 wide window */
-html { font-size: clamp(16px, min(1.3vw, 2.5vh), 56px); background: #000; color-scheme: dark; }
+/* one unit for the whole site, which grows with the window like the picture does: about 16px on a 1440 wide window */
+html { font-size: clamp(14px, min(1.13vw, 2.2vh), 50px); background: #000; color-scheme: dark; }
 body { color: var(--ink); font: 1rem/1.55 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 ul { list-style: none; }
 a, button.ln { color: inherit; text-decoration: underline; text-decoration-color: #4a4a54; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s, text-decoration-color .2s; }
