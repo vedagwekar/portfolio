@@ -52,7 +52,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   let V = { phone: false, text: [], nav: 60 }; // what the page told us about its size and where its text is
   const MOST = 44000, N = isHome ? MOST : 24000, // the other pages never show the photo, so they need fewer
     X = new Float32Array(N * 3), T = new Float32Array(N * 3), lag = Uint8Array.from({ length: N }, () => R() * 32), ease32 = new Float32Array(32);
-  const hold = new Float32Array(N); let jolt = 0; // seconds each character waits before it moves, and how far it is thrown when it does
+  const hold = new Float32Array(N); let jolt = 0, dawn = 1; // seconds each character waits before it moves, and how far it is thrown when it does
   let calm = false; // true once every character has arrived
   const col = new Float32Array(N * 3), tcol = new Float32Array(N * 3), pcol = new Float32Array(N * 3);
   const ink = new Float32Array(N).fill(1), tink = new Float32Array(N).fill(1), pink = new Float32Array(N); // brightness in the photo
@@ -185,6 +185,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
       let l = ink[i] * (flat + (1 - flat) * lit);
       if (name === "plant" && flat < .4) { const at = Math.abs((H / 2 - (y + .5) * CH) / sc - UP - Math.sin(t * .9) * .82); if (at < .035) l = 1; else if (at < .12) l *= 1.25; } // the scan
       if (flat > .02) { l *= 1 + .035 * flat * Math.sin(x * .3 + t * 1.2 + Math.sin(y * .9 + t * .5) * 2.2); }
+      if (dawn < 1) { const v = Math.max(0, Math.min(1, dawn * 2.1 - Math.abs(y / rows - .48) * 1.9)); l *= 1 - flat * (1 - v * v * (3 - 2 * v)); }
       if (l < .012) continue;
       // a little noise picks between two characters, so the sky has no bands and the fade has no edge
       const grain = flat > .02 ? (Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 - .5) * .55 * flat : 0, q = Math.max(0, Math.min(RAMP.length - 1, Math.round(l * (RAMP.length - 1) + grain)));
@@ -201,7 +202,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   }
   function step(t, dt) {
     const u = Math.min(6, dt * 32), ease = (k) => 1 - Math.pow(1 - k, u);
-    const ph = name === "photo";
+    const ph = name === "photo"; dawn = Math.min(1, dawn + dt / 2.8);
     flat += ((ph ? 1 : 0) - flat) * ease(ph ? .09 : .16);
     if (!calm) {
       for (let k = 0; k < 32; k++) ease32[k] = 1 - Math.exp(-(.055 + k / 320) * u);
@@ -226,15 +227,15 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   const loop = (ms) => {
     frame(loop);
     // slow down when little is moving, or when this computer can't keep up
-    if (ms - last < (calm && name === "photo" && flat > .99 ? 66 : cost > 11 ? 30 : calm ? 24 : 12)) return;
+    if (ms - last < (calm && dawn === 1 && name === "photo" && flat > .99 ? 66 : cost > 11 ? 30 : calm ? 24 : 12)) return;
     const t = performance.now(); step(ms / 1000, Math.min(.2, (ms - last) / 1000)); last = ms; cost += (performance.now() - t - cost) * .1;
   };
   // build the rest of the shapes while nothing is moving
   const prep = () => { if (!waiting?.length) return; if (calm || still) get(waiting.shift()); setTimeout(prep, 60); };
-  // the photo builds outward from me when the page opens
-  const open = () => { jolt = 1.1; calm = false; ink.fill(0); for (let i = 0; i < N; i++) hold[i] = .1 + Math.hypot(T[i * 3], T[i * 3 + 1]) * .32 + R() * .35; draw(0); };
+  // the photo comes up slowly when the page opens, like light spreading from the horizon
+  const open = () => { dawn = 0; draw(0); };
   // the next photo sweeps in from the right
-  const sweep = () => { jolt = .22; calm = false; const a = (W - OX) / sc, b = W / sc; for (let i = 0; i < N; i++) hold[i] = .02 + (a - T[i * 3]) / b * 1.1 + R() * .12; };
+  const sweep = () => { jolt = .05; calm = false; const a = (W - OX) / sc, b = W / sc; for (let i = 0; i < N; i++) hold[i] = .02 + (a - T[i * 3]) / b * 1.3 + R() * .3; };
   const settle = () => { X.set(T); col.set(tcol); ink.set(tink); flat = name === "photo" ? 1 : 0; tilt = flat ? 0 : .3; spin = flat ? 0 : -.25; draw(0); };
   const go = () => { if (live) return; live = true; if (!still) frame(loop); setTimeout(prep, 300); };
   return async (m) => {
