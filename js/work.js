@@ -3,14 +3,14 @@
 // PROJECTS is the list on builds.html, in the order shown.
 
 export const WORK = [
-  { name: "waterloo aerial robotics", what: "embedded flight software team member", when: "nov 2026 →", url: "https://www.uwarg.com", more: "writing sensor drivers in c/c++ for our drone autopilot.",
+  { name: "waterloo aerial robotics", short: "embedded swe", what: "embedded flight software team member", when: "nov 2026 →", url: "https://www.uwarg.com", more: "writing sensor drivers in c/c++ for our drone autopilot.",
     stack: "c/c++, stm32, spi, pwm, google test",
     points: [
       "developing sensor drivers in c/c++ for zeropilot, the autopilot the team builds in-house for its drones.",
       "writing embedded c on stm32 microcontrollers: pin setup from schematics, spi and pwm output.",
       "shipping code through pull requests with peer review and google test unit tests.",
     ] },
-  { name: "sustainable physical ai society", what: "perception & vision team member", when: "sep 2026 →", url: "https://spais.win", more: "computer vision for sustainable agriculture: telling crops from weeds, and looking at thermal sensing to catch frost early.",
+  { name: "sustainable physical ai society", short: "cv engineer", what: "perception & vision team member", when: "sep 2026 →", url: "https://spais.win", more: "computer vision for sustainable agriculture: telling crops from weeds, and looking at thermal sensing to catch frost early.",
     stack: "python, pytorch, opencv",
     points: [
       "vision for a farm robot that maps weeds and flags signs of crop disease.",
