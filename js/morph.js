@@ -1,6 +1,6 @@
 // The pages' side of the picture: it tells the engine (js/engine.js, in a worker) what to show.
 // Anything with data-shape="..." turns the picture into that shape when you point at it or scroll to it.
-import { books, still, fine } from "./content.js?v=111";
+import { books, still, fine } from "./content.js?v=112";
 
 export async function morph({ isHome = false } = {}) {
   const $ = (id) => document.getElementById(id), phone = () => innerWidth <= 860;
@@ -13,9 +13,9 @@ export async function morph({ isHome = false } = {}) {
   const opt = { isHome, onepage, still, bookIds: books.map((b) => b.id) };
   let say;
   if (cv.transferControlToOffscreen && self.OffscreenCanvas && "WebGL2RenderingContext" in self) {
-    const w = new Worker("/js/engine-worker.js?v=111", { type: "module" }), canvas = cv.transferControlToOffscreen();
+    const w = new Worker("/js/engine-worker.js?v=112", { type: "module" }), canvas = cv.transferControlToOffscreen();
     w.onmessage = (e) => hear(e.data); w.postMessage({ canvas, opt }, [canvas]); say = (m) => w.postMessage(m);
-  } else { const { engine } = await import("./engine.js?v=111"); say = engine(cv, opt, hear); }
+  } else { const { engine } = await import("./engine.js?v=112"); say = engine(cv, opt, hear); }
   // the text is as big as the window's width allows. to fit the height the gaps close up first, and the text only shrinks after that
   function squeeze() {
     const m = document.querySelector("main"), st = document.documentElement.style, set = (f, k) => { st.setProperty("--f", f + "rem"); st.setProperty("--s", f); st.setProperty("--k", k); };

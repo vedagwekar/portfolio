@@ -1,7 +1,7 @@
 // what the pages share: the rows built from js/work.js and js/books.js, and the contact links.
-import { WORK, PROJECTS } from "./work.js?v=111";
-import { ENTRIES } from "./books.js?v=111";
-import { ICONS, LOGOS } from "./icons.js?v=111";
+import { WORK, PROJECTS } from "./work.js?v=112";
+import { ENTRIES } from "./books.js?v=112";
+import { ICONS, LOGOS } from "./icons.js?v=112";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
