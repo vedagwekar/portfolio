@@ -52,6 +52,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   let V = { phone: false, text: [], nav: 60 }; // what the page told us about its size and where its text is
   const MOST = 44000, N = isHome ? MOST : 24000, // the other pages never show the photo, so they need fewer
     X = new Float32Array(N * 3), T = new Float32Array(N * 3), lag = Uint8Array.from({ length: N }, () => R() * 32), ease32 = new Float32Array(32);
+  const hold = new Float32Array(N); let jolt = 0; // seconds each character waits before it moves, and how far it is thrown when it does
   let calm = false; // true once every character has arrived
   const col = new Float32Array(N * 3), tcol = new Float32Array(N * 3), pcol = new Float32Array(N * 3);
   const ink = new Float32Array(N).fill(1), tink = new Float32Array(N).fill(1), pink = new Float32Array(N); // brightness in the photo
@@ -142,7 +143,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
     return o;
   })();
   function aim(n, instant) {
-    if (n !== name) sway = 0;
+    hold.fill(0); if (n !== name) sway = 0;
     name = n; calm = false;
     const pts = n === "photo" ? null : get(n);
     for (let i = 0; i < N; i++) {
@@ -206,6 +207,10 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
       for (let k = 0; k < 32; k++) ease32[k] = 1 - Math.exp(-(.055 + k / 320) * u);
       let far = 0;
       for (let i = 0, j = 0; i < N; i++, j += 3) {
+        if (hold[i] > 0) {
+          hold[i] -= dt; far = 1; if (hold[i] > 0) continue;
+          X[j] += (R() - .35) * jolt; X[j + 1] += (R() - .5) * jolt; X[j + 2] += R() * jolt; // let go
+        }
         const l = ease32[lag[i]], dx = T[j] - X[j], dy = T[j + 1] - X[j + 1], dz = T[j + 2] - X[j + 2];
         X[j] += dx * l; X[j + 1] += dy * l; X[j + 2] += dz * l; far = Math.max(far, dx * dx + dy * dy + dz * dz);
         col[j] += (tcol[j] - col[j]) * l; col[j + 1] += (tcol[j + 1] - col[j + 1]) * l; col[j + 2] += (tcol[j + 2] - col[j + 2]) * l; ink[i] += (tink[i] - ink[i]) * l;
@@ -226,11 +231,15 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   };
   // build the rest of the shapes while nothing is moving
   const prep = () => { if (!waiting?.length) return; if (calm || still) get(waiting.shift()); setTimeout(prep, 60); };
+  // the photo builds outward from me when the page opens
+  const open = () => { jolt = 1.1; calm = false; ink.fill(0); for (let i = 0; i < N; i++) hold[i] = .1 + Math.hypot(T[i * 3], T[i * 3 + 1]) * .32 + R() * .35; draw(0); };
+  // the next photo sweeps in from the right
+  const sweep = () => { jolt = .22; calm = false; const a = (W - OX) / sc, b = W / sc; for (let i = 0; i < N; i++) hold[i] = .02 + (a - T[i * 3]) / b * 1.1 + R() * .12; };
   const settle = () => { X.set(T); col.set(tcol); ink.set(tink); flat = name === "photo" ? 1 : 0; tilt = flat ? 0 : .3; spin = flat ? 0 : -.25; draw(0); };
   const go = () => { if (live) return; live = true; if (!still) frame(loop); setTimeout(prep, 300); };
   return async (m) => {
-    if (m.view) { const first = !W; V = m.view; waiting ||= m.shapes; fit(); started = false; if (isHome) await setPhoto(photo); else if (!first) { aim(name, true); draw(0); } if (isHome) go(); }
-    if (m.photo !== undefined) await setPhoto(m.photo);
+    if (m.view) { const first = !W; V = m.view; waiting ||= m.shapes; fit(); started = false; if (isHome) { await setPhoto(photo); if (first && !still && name === "photo") open(); } else if (!first) { aim(name, true); draw(0); } if (isHome) go(); }
+    if (m.photo !== undefined && m.photo !== photo) { await setPhoto(m.photo); if (!still && name === "photo" && photo === m.photo) sweep(); }
     if (m.aim) { aim(m.aim); if (m.now) settle(); if (m.now) go(); }
     if (m.drag !== undefined) drag = m.drag ? 1 : null;
     if (m.by) { kick = m.by * .004; spin += kick; }

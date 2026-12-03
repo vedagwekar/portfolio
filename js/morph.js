@@ -81,7 +81,12 @@ export async function morph({ isHome = false } = {}) {
   cv.addEventListener("pointermove", (e) => { if (drag === null) return; say({ by: e.clientX - drag }); drag = e.clientX; });
   for (const e of ["pointerup", "pointercancel"]) cv.addEventListener(e, () => { drag = null; say({ drag: false }); });
   pics.innerHTML = Array.from({ length: PHOTOS }, (_, i) => `<button aria-label="photo ${i + 1}" aria-pressed="${!i}"></button>`).join("");
-  pics.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => { say({ photo: i }); pics.querySelectorAll("button").forEach((c) => c.setAttribute("aria-pressed", c === b)); }));
+  const dots = [...pics.querySelectorAll("button")]; let at = 0, turn = 0;
+  const turnTo = (i) => { at = i; say({ photo: i }); dots.forEach((c, k) => c.setAttribute("aria-pressed", k === i)); };
+  // the photos change on their own every so often, until you pick one. they wait while a shape is showing
+  const later = () => { turn = setTimeout(() => { if (!now && !document.hidden) turnTo((at + 1) % PHOTOS); later(); }, 7000); };
+  dots.forEach((b, i) => b.addEventListener("click", () => { clearTimeout(turn); turnTo(i); }));
+  if (isHome && !still) later();
   if (isHome) await Promise.race([document.fonts.ready, new Promise((f) => setTimeout(f, 800))]);
   view();
   document.fonts.ready.then(() => { if (!isHome) squeeze(); });
