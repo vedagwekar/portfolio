@@ -47,7 +47,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
     book: () => pick([[4, box(0, 0, .16, .72, .98, .02)], [4, box(0, 0, -.16, .72, .98, .02)], [1.5, box(-.72, 0, 0, .02, .98, .16, 1)], [2, () => [-.68 + R() * 1.32, (R() < .5 ? -1 : 1) * .92, (R() * 2 - 1) * .14, 0]], [1.5, () => [.64, (R() * 2 - 1) * .92, Math.round((R() * 2 - 1) * 6) / 6 * .13, 0]], [.35, () => [(R() - .5) * .7, .3 + (R() < .5 ? 0 : .12), .19, 1]]]),
   };
 
-  const PICS = [["dock", .47, .42, 0, false, 1.4], ["rock", .44, .42], ["night", .72, .62, .82, true], ["bench", .5, .5, .72], ["hill", .463, .8], ["bluff", .48, .3]]; // name, where you stand in it, how far down to crop, then where you go on the page, whether to flip it, and how far to zoom in
+  const PICS = [["dock", .47, .42, 0, false, 1.4], ["rock", .44, .42], ["night", .72, .62, .82, true], ["bench", .5, .5, .72], ["hill", .463, 1, 0, false, 1.18, 1], ["bluff", .48, .3, 0, false, 1, 1]]; // the last number makes the sunlight in it shimmer. name, where you stand in it, how far down to crop, then where you go on the page, whether to flip it, and how far to zoom in
   const gl = cv.getContext("webgl2", { antialias: false }), g = gl ? null : cv.getContext("2d"), RAMP = " .:-=+*#%@";
   let V = { phone: false, text: [], nav: 60 }; // what the page told us about its size and where its text is
   const MOST = 44000, N = isHome ? MOST : 24000, // the other pages never show the photo, so they need fewer
@@ -96,9 +96,9 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   cv.addEventListener("webglcontextlost", (e) => e.preventDefault());
   cv.addEventListener("webglcontextrestored", () => { tex = null; setupGL(); draw(0); });
   // where each character sits in the photo, and its colour there
-  const home = new Float32Array(N * 3), water = new Uint8Array(N);
+  const home = new Float32Array(N * 3), shine = new Float32Array(N);
   async function setPhoto(k) {
-    photo = k; const [n, ax, ay, at, flip, zoom = 1] = PICS[k]; let im = await load(n); if (photo !== k) return;
+    photo = k; const [n, ax, ay, at, flip, zoom = 1, sun = 0] = PICS[k]; let im = await load(n); if (photo !== k) return;
     if (flip) { const q = sheet(im.width, im.height), f = q.canvas; q.scale(-1, 1); q.drawImage(im, -im.width, 0); im = f; }
     const o = sheet(cols, rows);
     // you stand at OX; the photo runs past the right edge and fades out to the left, under the text
@@ -121,6 +121,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
       // it thins out toward the text, a character at a time, so there's no edge
       const X1 = (x + .5) * CW, soft = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
       const e = (ph ? 1 : soft((X1 - W * .2) / (W * .46))) * soft((rows - y) / (rows * (ph ? .3 : .1)) + .1);
+      shine[i] = sun * Math.max(0, Math.min(1, (r - b) / 90 * (r / 255 - .55) * 3)); // warm and bright
       pink[i] = L * e * Math.max(0, 1 - 1.35 * hush[c]);
       const top = Math.max(r, gg, b, 1), q = (.62 + .38 * L) * 255 / top;
       pcol[i * 3] = r * q; pcol[i * 3 + 1] = gg * q; pcol[i * 3 + 2] = b * q;
@@ -184,7 +185,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
       const lean = e(k - 1) + e(k - cols) * .8 - e(k + 1) * .5 - e(k + cols) * .4, lit = Math.max(.12, Math.min(1, .52 + Z[k] * .24 + lean));
       let l = ink[i] * (flat + (1 - flat) * lit);
       if (name === "plant" && flat < .4) { const at = Math.abs((H / 2 - (y + .5) * CH) / sc - UP - Math.sin(t * .9) * .82); if (at < .035) l = 1; else if (at < .12) l *= 1.25; } // the scan
-      if (flat > .02) { l *= 1 + .035 * flat * Math.sin(x * .3 + t * 1.2 + Math.sin(y * .9 + t * .5) * 2.2); }
+      if (flat > .02) { l *= 1 + .035 * flat * Math.sin(x * .3 + t * 1.2 + Math.sin(y * .9 + t * .5) * 2.2) + .2 * flat * shine[i] * Math.sin(t * 1.3 - x * .09 + y * .13); }
       if (dawn < 1) { const v = Math.max(0, Math.min(1, dawn * 2.1 - Math.abs(y / rows - .48) * 1.9)); l *= 1 - flat * (1 - v * v * (3 - 2 * v)); }
       if (l < .012) continue;
       // a little noise picks between two characters, so the sky has no bands and the fade has no edge
