@@ -1,7 +1,7 @@
 // The essay reader, used on the shelf page (/shelf).
 // Essays live in js/books.js + notes/<id>.md; a link to "#note/<id>" opens one.
-import { ENTRIES } from "./books.js?v=109";
-import { esc, nice } from "./content.js?v=109";
+import { ENTRIES } from "./books.js?v=110";
+import { esc, nice } from "./content.js?v=110";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

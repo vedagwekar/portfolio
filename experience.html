@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" />
-  <link rel="stylesheet" href="/styles.css?v=109" />
+  <link rel="stylesheet" href="/styles.css?v=110" />
   <!-- vercel web analytics, the plain html version (this site has no build step for the npm package) -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -26,8 +26,8 @@
   <aside id="stage"><canvas id="obj" aria-hidden="true"></canvas><nav id="nav" aria-label="pages"><a href="/">home</a><a href="/experience" aria-current=page>experience</a><a href="/builds">builds</a><a href="/shelf">shelf</a></nav></aside>
 
   <script type="module">
-    import { work, item } from "/js/content.js?v=109";
-    import { morph } from "/js/morph.js?v=109";
+    import { work, item } from "/js/content.js?v=110";
+    import { morph } from "/js/morph.js?v=110";
     // ✏️ the entries live in js/work.js
     document.getElementById("work").innerHTML = work.map(item).join("");
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
