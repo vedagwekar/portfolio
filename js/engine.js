@@ -1,7 +1,7 @@
 // The picture itself: about 44,000 text characters. It runs in a worker (see morph.js), so however busy it gets
 // the page still scrolls and answers the cursor. At rest on the home page the characters are a photo of me.
 // A new shape is a function in S that returns one random point of it: [x, y, z, 1 if purple].
-import { BOOKS, MOVES, plant, page } from "./book-shapes.js?v=119";
+import { BOOKS, MOVES, plant, page } from "./book-shapes.js?v=120";
 
 export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
   const sheet = (w, h) => { const c = self.OffscreenCanvas ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h }); return c.getContext("2d", { willReadFrequently: true }); };
