@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="chapters">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>builds · ved agwekar</title>
+  <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=4" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4" />
+  <meta name="description" content="things ved agwekar has built." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" />
+  <link rel="stylesheet" href="/styles.css?v=105" />
+  <!-- vercel web analytics, the plain html version (this site has no build step for the npm package) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <main>
+    <a class="me" href="/">ved agwekar</a>
+    <h1>builds</h1>
+    <div id="built"></div>
+    <p class="links" id="links"></p>
+  </main>
+  <aside id="stage"><canvas id="obj" aria-hidden="true"></canvas><nav id="nav" aria-label="pages"><a href="/">home</a><a href="/experience">experience</a><a href="/builds" aria-current=page>builds</a><a href="/shelf">shelf</a></nav></aside>
+
+  <dialog class="theater" id="theater" aria-label="project video">
+    <div class="theater-top"><span id="theater-title"></span><button type="button" data-close aria-label="close video">close ✕</button></div>
+    <div class="theater-frame" id="theater-frame"></div>
+  </dialog>
+
+  <script type="module">
+    import { built, item, fine, still } from "/js/content.js?v=105";
+    import { morph } from "/js/morph.js?v=105";
+    // ✏️ the builds themselves live in js/work.js
+    const $ = (id) => document.getElementById(id);
+    const yt = (id, o) => `https://www.youtube-nocookie.com/embed/${id}?${new URLSearchParams({ rel: 0, modestbranding: 1, playsinline: 1, ...o })}`;
+    $("built").innerHTML = built.map(item).join("");
+    const frame = (src, title) => { const f = Object.assign(document.createElement("iframe"), { src, title, allowFullscreen: true }); f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; return f; };
+    document.querySelectorAll(".reel").forEach((b) => {
+      const slot = b.querySelector(".preview"); let timer = 0;
+      // pointing at a video plays it silently
+      if (fine && !still) {
+        b.addEventListener("pointerenter", () => { timer = setTimeout(() => {
+          const f = frame(yt(b.dataset.video, { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: b.dataset.video, disablekb: 1, iv_load_policy: 3 }), ""); f.tabIndex = -1;
+          f.onload = () => setTimeout(() => slot.classList.add("on"), 700); // youtube shows a black frame while it loads
+          slot.replaceChildren(f);
+        }, 250); });
+        b.addEventListener("pointerleave", () => { clearTimeout(timer); slot.classList.remove("on"); slot.replaceChildren(); });
+      }
+      b.addEventListener("click", () => { $("theater-title").textContent = b.dataset.name; $("theater-frame").replaceChildren(frame(yt(b.dataset.video, { autoplay: 1 }), `${b.dataset.name} video`)); $("theater").showModal(); });
+    });
+    $("theater").addEventListener("close", () => $("theater-frame").replaceChildren());
+    $("theater").addEventListener("click", (e) => { if (e.target === $("theater") || e.target.closest("[data-close]")) $("theater").close(); });
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    morph();
+  </script>
+</body>
+</html>
