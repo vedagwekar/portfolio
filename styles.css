@@ -108,6 +108,7 @@ html.chapters #links { margin-top: 0; }
 .preview { opacity: 0; transition: opacity .5s; pointer-events: none; } .preview.on { opacity: 1; }
 .preview iframe { transform: scale(1.32); } /* crops youtube's title bar off the silent preview */
 .play { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.3125rem 0.75rem; border-radius: 99px; background: rgba(0, 0, 0, .78); font-size: 0.875rem; }
+@media (min-width: 861px) { #notes { padding-bottom: 34vh; } } /* room for the last note to reach the middle */
 #shelf { margin-top: 1.125rem; }
 #shelf li { scroll-margin-top: 40vh; }
 #shelf li > * { display: flex; flex: 1; justify-content: flex-start; align-items: center; gap: 0.875rem; padding: 0.625rem 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: color .2s; }

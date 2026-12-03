@@ -7,7 +7,7 @@ export async function morph({ isHome = false } = {}) {
   const onepage = document.documentElement.classList.contains("onepage"); // everything fits the window, like home
   if (phone()) document.body.prepend($("stage"));
   const PHOTOS = 3, cv = $("obj"), cap = $("cap") || document.createElement("p"), pics = $("pics") || document.createElement("div");
-  const base = onepage ? "island" : "photo"; // what it shows when you aren't on anything
+  const onshelf = !!$("shelf"), base = onepage ? "island" : onshelf ? "shelf" : "photo"; // what it shows when you aren't on anything
   let name = "photo", shown = isHome;
   const hear = (m) => { if (m.w) { cv.style.width = m.w + "px"; cv.style.height = m.h + "px"; } };
   const opt = { isHome, onepage, still, bookIds: books.map((b) => b.id) };
@@ -45,10 +45,10 @@ export async function morph({ isHome = false } = {}) {
     cap.classList.toggle("on", !!el?.dataset.cap); pics.style.opacity = el ? 0 : 1; pics.style.pointerEvents = el ? "none" : "";
   }
   const things = [...document.querySelectorAll("[data-shape]")];
-  let back = 0, intent = 0; // sweeping over a list only starts a shape once you pause on a row
+  let back = 0, intent = 0, moved = -1e4; // moved: when the page last scrolled. // sweeping over a list only starts a shape once you pause on a row
   // a short wait, so moving between rows goes shape to shape
   things.forEach((a) => {
-    const on = () => { clearTimeout(back); show(a); }, soon = () => { clearTimeout(back); clearTimeout(intent); intent = setTimeout(on, 55); }, off = () => { clearTimeout(back); clearTimeout(intent); back = setTimeout(() => { held = false; rest(); }, 260); };
+    const on = () => { clearTimeout(back); show(a); }, soon = () => { clearTimeout(back); clearTimeout(intent); intent = setTimeout(on, performance.now() - moved < 150 ? 200 : 55); }, off = () => { clearTimeout(back); clearTimeout(intent); back = setTimeout(() => { if (performance.now() - moved < 400 && !chapters) return; held = false; rest(); }, 260); };
     a.addEventListener("focus", () => { if (fine || a.matches(":focus-visible")) on(); }); a.addEventListener("blur", () => { if (fine) off(); });
     if (fine) { a.addEventListener("pointerenter", soon); a.addEventListener("pointerleave", off); }
   });
@@ -57,6 +57,11 @@ export async function morph({ isHome = false } = {}) {
   function rest() {
     if ((isHome || onepage) && (fine || scrollY < 60)) return show(null);
     if (!stops.length) return;
+    // the shelf rests on the row of books, then on each note as it reaches the middle. the last one counts from the bottom of the page
+    if (onshelf && fine && !phone()) {
+      const all = stops.filter((a) => !a.closest("#shelf")), end = scrollY > 4 && scrollY + innerHeight > document.documentElement.scrollHeight - 4;
+      return show(end ? all.at(-1) : all.filter((a) => a.getBoundingClientRect().top < innerHeight * .5).at(-1) || null);
+    }
     if (chapters) { const top = phone() ? $("stage").offsetHeight : 0, mid = (top + innerHeight) / 2, d = (x) => { const q = x.getBoundingClientRect(); return Math.max(q.top - mid, mid - q.bottom, 0); }; return show(stops.reduce((a, b) => d(b) < d(a) ? b : a)); }
     // the line that picks one moves down the screen as you scroll, so the last can reach it
     const far = Math.max(0, Math.min(1, (scrollY - 60) / Math.max(1, document.documentElement.scrollHeight - innerHeight - 60))), top = phone() ? $("stage").offsetHeight + 20 : innerHeight * .2;
@@ -65,7 +70,11 @@ export async function morph({ isHome = false } = {}) {
   }
   let ready = isHome, held = false; // held: a link brought you to one, so it stays until you scroll yourself
   for (const e of ["wheel", "touchmove", "keydown"]) addEventListener(e, () => { held = false; }, { passive: true });
-  if (!isHome || !fine) addEventListener("scroll", () => requestAnimationFrame(() => { if (ready && !held && !(fine && things.some((a) => a.matches(":hover")))) rest(); }), { passive: true });
+  if (!isHome || !fine) {
+    // builds changes as you scroll. the others wait until you stop, so passing a list doesn't run through every shape in it
+    const pick = () => { if (!ready || held) return; const on = fine && things.find((a) => a.matches(":hover")); if (!on) rest(); else if (!chapters) show(on); };
+    let stop = 0; addEventListener("scroll", () => { moved = performance.now(); if (chapters) return requestAnimationFrame(pick); clearTimeout(stop); stop = setTimeout(pick, 120); }, { passive: true });
+  }
   let drag = null;
   cv.addEventListener("pointerdown", (e) => { drag = e.clientX; cv.setPointerCapture(e.pointerId); say({ drag: true }); });
   cv.addEventListener("pointermove", (e) => { if (drag === null) return; say({ by: e.clientX - drag }); drag = e.clientX; });
