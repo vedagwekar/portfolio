@@ -1,4 +1,4 @@
 // runs the picture off the page's own thread
-import { engine } from "./engine.js?v=105";
+import { engine } from "./engine.js?v=106";
 let run = null;
 onmessage = ({ data }) => { if (data.canvas) run = engine(data.canvas, data.opt, (m) => postMessage(m)); else run?.(data); };
