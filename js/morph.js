@@ -16,12 +16,13 @@ export async function morph({ isHome = false } = {}) {
     const w = new Worker("/js/engine-worker.js?v=108", { type: "module" }), canvas = cv.transferControlToOffscreen();
     w.onmessage = (e) => hear(e.data); w.postMessage({ canvas, opt }, [canvas]); say = (m) => w.postMessage(m);
   } else { const { engine } = await import("./engine.js?v=108"); say = engine(cv, opt, hear); }
-  // the gaps close up, and the text gets a little smaller once they start to
+  // the text is as big as the window's width allows. to fit the height the gaps close up first, and the text only shrinks after that
   function squeeze() {
-    const m = document.querySelector("main"), st = document.documentElement.style, set = (t) => { const k = Math.max(.15, 1 - t * .8), f = Math.max(11, 16 - Math.max(0, t - .2) * 4); st.setProperty("--k", k); st.setProperty("--f", f / 16 + "rem"); st.setProperty("--s", f / 16); };
-    set(0); if (!(isHome || onepage) || phone()) return;
-    const over = () => m.getBoundingClientRect().height > innerHeight + .5;
-    if (over()) { let lo = 0, hi = 1.5; for (let i = 0; i < 6; i++) { const t = (lo + hi) / 2; set(t); over() ? lo = t : hi = t; } set(hi); }
+    const m = document.querySelector("main"), st = document.documentElement.style, set = (f, k) => { st.setProperty("--f", f + "rem"); st.setProperty("--s", f); st.setProperty("--k", k); };
+    if (!(isHome || onepage) || phone()) return set(1, 1);
+    const fits = () => m.getBoundingClientRect().height <= innerHeight + .5;
+    const most = (lo, hi, put) => { put(hi); if (fits()) return hi; for (let i = 0; i < 6; i++) { const t = (lo + hi) / 2; put(t); fits() ? lo = t : hi = t; } return lo; };
+    const f = most(.55, 1, (t) => set(t, .35)), k = most(.15, 1.3, (t) => set(f, t)); set(f, k);
   }
   squeeze();
   // where the text is, so the photo can go quiet behind it

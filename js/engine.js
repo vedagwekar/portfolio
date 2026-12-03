@@ -65,8 +65,8 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
     // character size in real pixels, so each one can be stamped straight into the picture
     for (cw = Math.max(5, Math.round((V.phone ? 3.6 : 5.6) * D)); ; cw++) { ch = Math.round(cw * 1.45); CW = cw / D; CH = ch / D; cols = Math.ceil(W * D / cw); rows = Math.ceil(H * D / ch); if (cols * rows <= MOST) break; }
     cv.width = cols * cw; cv.height = rows * ch; tell({ w: cols * CW, h: rows * CH });
-    OX = V.phone ? W / 2 : W * (onepage ? .745 : .7);
-    sc = V.phone ? Math.min(W * .36, H * .3) : Math.min(W * (isHome ? .215 : onepage ? .17 : .19), H * .33); buf = gl ? null : g.createImageData(cv.width, cv.height);
+    OX = V.phone ? W / 2 : W * (onepage ? .79 : .7);
+    sc = V.phone ? Math.min(W * .36, H * .3) : Math.min(W * (isHome ? .215 : onepage ? .145 : .19), H * .33); buf = gl ? null : g.createImageData(cv.width, cv.height);
     const m = sheet(cw * RAMP.length, ch); m.font = `700 ${cw * 1.62}px ui-monospace, Menlo, monospace`; m.textAlign = "center"; m.textBaseline = "middle"; m.fillStyle = "#fff";
     [...RAMP].forEach((c, i) => m.fillText(c, (i + .5) * cw, ch * .53));
     if (gl) return setupGL(m.canvas);

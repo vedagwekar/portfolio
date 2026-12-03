@@ -1,7 +1,7 @@
 :root { --ink: #f2f2f4; --soft: #92929c; --line: #24242a; --purple: #a78bfa; --page: #111114; --oxblood: #b69cff; --main: "Schibsted Grotesk", system-ui, sans-serif; --sans: var(--main); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-/* one unit for the whole site: 16px on a 1440 by 900 window, and it grows and shrinks with the window like the picture does */
-html { font-size: clamp(14px, min(1.111vw, 1.85vh), 48px); background: #000; color-scheme: dark; }
+/* one unit for the whole site, which grows with the window like the picture does: about 19px on a 1440 wide window */
+html { font-size: clamp(16px, min(1.3vw, 2.5vh), 56px); background: #000; color-scheme: dark; }
 body { color: var(--ink); font: 1rem/1.55 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 ul { list-style: none; }
 a, button.ln { color: inherit; text-decoration: underline; text-decoration-color: #4a4a54; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s, text-decoration-color .2s; }
@@ -20,7 +20,7 @@ html.reading { overflow: hidden; }
 /* ---------- the column, the picture and the home page ---------- */
 :root { --k: 1; --f: 1rem; } /* spacing and text size, set so it all fits the window */
 body { padding-left: max(20px, 5.5vw); min-height: 100svh; }
-main { position: relative; z-index: 1; width: min(31.25rem, 36vw); min-height: 100svh; padding: calc(3.4vh * var(--k)) 0 0; font-size: var(--f); line-height: calc(1.25 + .3 * var(--k)); display: flex; flex-direction: column; pointer-events: none; }
+main { position: relative; z-index: 1; width: min(31.25rem, 39vw); min-height: 100svh; padding: calc(3.4vh * var(--k)) 0 2.2vh; font-size: var(--f); line-height: calc(1.25 + .3 * var(--k)); display: flex; flex-direction: column; pointer-events: none; }
 main > * { pointer-events: auto; }
 main p, main li, main h1, main h2 { text-shadow: 0 0 8px #000, 0 0 3px #000; } .rows .r, main h2 { color: #c4c4cc; } main a { text-decoration-color: #85858f; }
 main > * + * { margin-top: calc(0.75rem * var(--k)); }
@@ -60,7 +60,7 @@ main h2 a { text-decoration: none; }
 /* ---------- the other pages: the same column and picture, but the column scrolls ---------- */
 .go { display: inline-block; transition: translate .2s; } h2 a:hover .go { translate: 0.25rem 0; }
 html:not(.home) main * { text-shadow: none; }
-html:not(.home) main { width: min(33.75rem, 38vw); padding: 1.5rem 0 3.75rem; }
+html:not(.home) main { width: min(33.75rem, 40vw); padding: 1.5rem 0 3.75rem; }
 .me { align-self: flex-start; text-decoration: none; }
 html:not(.home) main h1 { margin-top: 2.125rem; }
 html:not(.home) main h2 { margin-top: 2.75rem; scroll-margin-top: 1.5rem; }
@@ -84,7 +84,7 @@ html:not(.home) main h2 { margin-top: 2.75rem; scroll-margin-top: 1.5rem; }
 .points li { position: relative; padding-left: 1rem; }
 .points li::before { content: ""; position: absolute; left: 1px; top: .62em; width: 0.3125rem; height: 0.3125rem; background: var(--purple); }
 /* experience: all of it on one screen */
-html.onepage main { width: min(41.25rem, 43vw); padding: calc(1.25rem * var(--k)) 0 0; }
+html.onepage main { width: min(46rem, 50vw); padding: calc(1.25rem * var(--k)) 0 0; }
 html.onepage main h1 { margin-top: calc(1.375rem * var(--k)); font-size: calc(2.125rem * var(--s, 1)); }
 html.onepage .item { padding: calc(0.875rem * var(--k)) 0 calc(1rem * var(--k)); }
 html.onepage .item > * + * { margin-top: calc(0.4375rem * var(--k)); }
@@ -108,7 +108,7 @@ html.chapters #links { margin-top: 0; }
 .preview { opacity: 0; transition: opacity .5s; pointer-events: none; } .preview.on { opacity: 1; }
 .preview iframe { transform: scale(1.32); } /* crops youtube's title bar off the silent preview */
 .play { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.3125rem 0.75rem; border-radius: 99px; background: rgba(0, 0, 0, .78); font-size: 0.875rem; }
-@media (min-width: 861px) { #notes { padding-bottom: 34vh; } } /* room for the last note to reach the middle */
+@media (min-width: 861px) { html:not(.home) #notes { padding-bottom: 34vh; } } /* room for the last note to reach the middle */
 #shelf { margin-top: 1.125rem; }
 #shelf li { scroll-margin-top: 40vh; }
 #shelf li > * { display: flex; flex: 1; justify-content: flex-start; align-items: center; gap: 0.875rem; padding: 0.625rem 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: color .2s; }
