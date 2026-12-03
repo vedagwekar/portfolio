@@ -47,7 +47,7 @@ export function engine(cv, { isHome, onepage, still, bookIds }, tell) {
     book: () => pick([[4, box(0, 0, .16, .72, .98, .02)], [4, box(0, 0, -.16, .72, .98, .02)], [1.5, box(-.72, 0, 0, .02, .98, .16, 1)], [2, () => [-.68 + R() * 1.32, (R() < .5 ? -1 : 1) * .92, (R() * 2 - 1) * .14, 0]], [1.5, () => [.64, (R() * 2 - 1) * .92, Math.round((R() * 2 - 1) * 6) / 6 * .13, 0]], [.35, () => [(R() - .5) * .7, .3 + (R() < .5 ? 0 : .12), .19, 1]]]),
   };
 
-  const PICS = [["dock", .47, .42, 0, false, 1.4], ["rock", .44, .42], ["night", .72, .62, .82, true]]; // name, where you stand in it, how far down to crop, then where you go on the page, whether to flip it, and how far to zoom in
+  const PICS = [["dock", .47, .42, 0, false, 1.4], ["rock", .44, .42], ["night", .72, .62, .82, true], ["bench", .5, .5, .72], ["hill", .463, .8], ["bluff", .48, .3]]; // name, where you stand in it, how far down to crop, then where you go on the page, whether to flip it, and how far to zoom in
   const gl = cv.getContext("webgl2", { antialias: false }), g = gl ? null : cv.getContext("2d"), RAMP = " .:-=+*#%@";
   let V = { phone: false, text: [], nav: 60 }; // what the page told us about its size and where its text is
   const MOST = 44000, N = isHome ? MOST : 24000, // the other pages never show the photo, so they need fewer
